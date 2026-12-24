@@ -73,6 +73,23 @@ export function getPostcodesByCategoryId(categoryId) {
  */
 export async function runMarking(postcodeInput) {
   const status = document.getElementById("status");
+  try {
+    // All extension pages share this origin. Never queue a second batch.
+    await navigator.locks.request("whv-marking", { ifAvailable: true }, async lock => {
+      if (lock) return runBatch(postcodeInput);
+      if (!isMarking()) {
+        status.textContent = langPack.runningLockStatus;
+        status.style.display = "block";
+      }
+    });
+  } catch (error) {
+    status.textContent = langPack.errorPrefix + error.message;
+    status.style.display = "block";
+  }
+}
+
+async function runBatch(postcodeInput) {
+  const status = document.getElementById("status");
 
   if (isMarking()) {
     status.textContent = langPack.runningLockStatus;
@@ -100,7 +117,7 @@ export async function runMarking(postcodeInput) {
     });
     const url = tab.url || "";
 
-    if (!/https:\/\/www\.google\.[^/]+\/maps/.test(url)) {
+    if (!/^https:\/\/www\.google\.com\/maps(?:[/?#]|$)/.test(url)) {
       clearProgressResetTimer();
       setProgress(0);
       const wrap = document.getElementById("progressWrap");
@@ -158,13 +175,18 @@ export async function runMarking(postcodeInput) {
       const postcode = formatPostcodeForSearch(postcodes[i]);
       const injections = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
-        function: markSinglePostcode,
+        func: markSinglePostcode,
         args: [postcode, contentLang, targetListNames],
       });
       const result = injections?.[0]?.result;
       if (result?.status === "marked") successCount += 1;
       else if (result?.status === "skipped") skippedCount += 1;
-      else failedCount += 1;
+      else {
+        failedCount += 1;
+        if (result?.menuBlocked || result?.reason === "target_list_not_found") {
+          throw new Error(result.menuBlocked ? langPack.menuBlocked : langPack.listMissing);
+        }
+      }
       const progress = ((i + 1) / total) * 100;
       setProgress(progress);
     }
@@ -178,11 +200,7 @@ export async function runMarking(postcodeInput) {
     status.className = "status complete";
     status.style.display = "block";
 
-    setTimeout(() => {
-      status.textContent = "";
-      status.className = "status";
-      status.style.display = "none";
-    }, 3000);
+
     resetProgressLater();
   } catch (error) {
     clearProgressResetTimer();
@@ -191,6 +209,7 @@ export async function runMarking(postcodeInput) {
     status.className = "status error";
     status.style.display = "block";
     setProgress(0);
+    resetProgressLater();
   } finally {
     setMarking(false);
     setPaused(false);

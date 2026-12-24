@@ -1,18 +1,10 @@
 {
   "manifest_version": 3,
   "name": "WHV Postcode Marker",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "Australian working holiday visa postcode marker for Google Maps / 澳大利亚打工度假签证集签地图助手",
   "permissions": ["activeTab", "scripting", "storage", "sidePanel"],
-  "host_permissions": [
-    "https://www.google.com/maps/*",
-    "https://api.openai.com/*",
-    "https://api.anthropic.com/*",
-    "https://openrouter.ai/*",
-    "https://generativelanguage.googleapis.com/*",
-    "https://api.deepseek.com/*",
-    "https://*.workers.dev/*"
-  ],
+  "host_permissions": ["https://www.google.com/maps/*"],
   "action": {
     "default_popup": "popup.html",
     "default_icon": "images/icon_128.png"

@@ -48,114 +48,71 @@ export async function markSinglePostcode(postcode, lang, targetListName) {
     );
   }
 
-  try {
-    // 1) 把"Postcode: xxxx, Australia"塞进搜索框
-    const inputBox = await waitFor('input[name="q"]');
-    const searchQuery = lang.postcodePlaceholder.replace("%s", postcode);
-    inputBox.value = searchQuery;
-    inputBox.dispatchEvent(new Event("input", { bubbles: true }));
-
-    // 2) 触发搜索按钮
-    const searchBtn = await waitFor(
-      'button[aria-label="搜索"], button[aria-label="Search"]'
-    );
-    searchBtn.click();
-
-    // 3) 等待地点详情面板出现，不再为每个邮编固定等待两秒。
-    const saveBtn = await waitFor(
-      'button[aria-label="保存"], button[aria-label="Save"], button[aria-label="已保存"], button[aria-label="Saved"]',
-      10000
-    ).catch(() => null);
-    if (!saveBtn) {
-      console.log(lang.skipPostcode.replace("%s", postcode));
-      return { status: "failed", reason: "save_btn_not_found" };
+  const code = String(postcode).padStart(4, "0");
+  if (!/^\d{4}$/.test(code)) return { status: "failed", reason: "invalid_postcode" };
+  const matches = new RegExp("(^|[^0-9])" + code + "([^0-9]|$)");
+  const itemSelector = 'div[role="menuitemradio"]';
+  const visible = node => node && node.getClientRects().length > 0;
+  const menuItems = () => Array.from(document.querySelectorAll(itemSelector)).filter(visible);
+  const saveSelector = ['保存','Save','已保存','Saved']
+    .map(label => 'button[aria-label="' + label + '"]').join(",");
+  function currentButton() {
+    for (const panel of document.querySelectorAll('[role="main"]')) {
+      const heading = panel.querySelector("h1");
+      if (!visible(heading) || !matches.test(heading.textContent)) continue;
+      const button = panel.querySelector(saveSelector);
+      if (visible(button) && !button.disabled) return button;
     }
-
-    // 4) 即使地点已保存在其他列表，也要打开菜单检查本次指定的目标列表。
-    saveBtn.click();
-    const firstItem = await waitFor(
-      'div[role="menuitemradio"]',
-      7000
-    ).catch(() => null);
-    if (!firstItem) {
-      return { status: "failed", reason: "list_menu_not_found" };
-    }
-    const items = document.querySelectorAll('div[role="menuitemradio"]');
-
-    // 5) 精确找到目标列表项，避免 "WHV" 误命中 "WHV Archive"。
-    const normalizedTargets = (Array.isArray(targetListName)
-      ? targetListName
-      : [targetListName]
-    )
-      .map((name) => (name || "").replace(/\s+/g, " ").trim())
-      .filter(Boolean);
-    const normalizedItems = Array.from(items).map((item) => ({
-      item,
-      label: (item.textContent || "").replace(/\s+/g, " ").trim(),
-    }));
-    const targetItem = normalizedTargets
-      .map((target) =>
-        normalizedItems.find(({ label }) => label === target)?.item
-      )
-      .find(Boolean);
-
-    if (!targetItem) {
-      console.warn(`Target list not found: ${normalizedTargets.join(" | ")}`);
-      return { status: "failed", reason: "target_list_not_found" };
-    }
-
-    if (targetItem.getAttribute("aria-checked") === "true") {
-      console.log(lang.postcodeAlreadySaved.replace("%s", postcode));
-      const doneBtn = await waitFor(
-        'button[aria-label="已保存"], button[aria-label="Saved"]'
-      );
-      doneBtn.click();
-      return { status: "skipped", reason: "already_in_list" };
-    }
-
-    targetItem.click();
-    await waitUntil(
-      () => targetItem.getAttribute("aria-checked") === "true",
-      5000
-    );
-
-    // 6) 关闭菜单（点击"已保存"按钮即可收起 popover）
-    const doneBtn = await waitFor(
-      'button[aria-label="已保存"], button[aria-label="Saved"]'
-    );
-    doneBtn.click();
-    console.log(lang.postcodeMarked.replace("%s", postcode));
-    return { status: "marked" };
-  } catch (err) {
-    console.warn(lang.postcodeMarkFailed.replace("%s", postcode), err);
-    return { status: "failed", reason: err?.message || "unknown" };
+    return null;
   }
-}
 
-/**
- * 抓取当前 Google Maps 页面"已保存 → 列表"里的所有列表名。
- * 目前未被 UI 真正使用，但保留作为后续"自动发现列表"功能的入口。
- *
- * 同样的注入注意事项：必须是自洽函数，不能依赖外部变量。
- */
-export function extractUserLists() {
-  return new Promise((resolve) => {
-    const savedButton = document.querySelector(
-      'button[aria-label="已保存"], button[aria-label="Saved"]'
-    );
-    if (!savedButton) return resolve([]);
+  let opener;
+  const result = { status: "failed" };
+  try {
+    if (menuItems().length) return { ...result, menuBlocked: true };
+    const input = await waitFor('input[name="q"]');
+    input.value = lang.postcodePlaceholder.replace("%s", code);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    const search = await waitFor('button[aria-label="搜索"], button[aria-label="Search"]');
+    search.click();
 
-    savedButton.click();
-    setTimeout(() => {
-      const listElements = document.querySelectorAll('div[role="listitem"]');
-      const lists = Array.from(listElements)
-        .map((el) => {
-          const title = el.querySelector('div[role="heading"]');
-          return title ? { name: title.textContent.trim() } : null;
-        })
-        .filter(Boolean);
-
-      resolve(lists);
-    }, 2000);
-  });
+    // The search field changes before the result. Only trust the detail heading.
+    opener = await waitUntil(currentButton, 10000);
+    opener.click();
+    await waitUntil(() => menuItems().length, 7000);
+    const normalize = value => value.replace(/\s+/g, " ").trim();
+    const targets = [targetListName].flat().map(normalize).filter(Boolean);
+    const findItem = () => targets.map(name =>
+      menuItems().find(item => normalize(item.textContent) === name)
+    ).find(Boolean);
+    const item = findItem();
+    if (!item) return Object.assign(result, { reason: "target_list_not_found" });
+    if (currentButton() !== opener) throw new Error("place_changed");
+    if (item.getAttribute("aria-checked") === "true") {
+      return Object.assign(result, { status: "skipped", reason: "already_in_list" });
+    }
+    if (item.getAttribute("aria-checked") !== "false") throw new Error("unknown_list_state");
+    item.click();
+    await waitUntil(() => findItem()?.getAttribute("aria-checked") === "true", 5000);
+    result.status = "marked";
+  } catch (error) {
+    result.reason = error.message;
+  } finally {
+    if (opener && menuItems().length) {
+      const first = menuItems()[0];
+      first.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true }));
+      try {
+        await waitUntil(() => !menuItems().length, 500);
+      } catch {
+        if (visible(opener) && menuItems().includes(first)) opener.click();
+        try {
+          await waitUntil(() => !menuItems().length, 1000);
+        } catch {
+          result.menuBlocked = true;
+          result.status = "failed";
+        }
+      }
+    }
+  }
+  return result;
 }

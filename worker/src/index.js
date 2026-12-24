@@ -8,10 +8,8 @@ const ROUTE_OPENROUTER = "/v1/chat/completions";
 const ROUTE_GEMINI = "/v1/gemini/generateContent";
 const MAX_BODY_CHAT = 512 * 1024;
 const MAX_BODY_LEGACY = 64 * 1024;
-const ALLOWED_ORIGIN_PREFIX = "chrome-extension://";
 
 const CORS_HEADERS = {
-  "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, X-WHV-Client",
   "Access-Control-Max-Age": "86400",
@@ -21,49 +19,55 @@ export default {
   async fetch(request, env, _ctx) {
     const url = new URL(request.url);
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    if (request.method === "OPTIONS" || request.method === "POST") {
+      const id = env.WHV_EXTENSION_ID;
+      if (!id) return jsonResponse({ error: "service_disabled" }, 410);
+      const origin = "chrome-extension://" + id;
+      if (!/^[a-p]{32}$/.test(id) || request.headers.get("Origin") !== origin) {
+        return jsonResponse({ error: "forbidden_origin" }, 403);
+      }
+      const response = await dispatch(request, env, url);
+      response.headers.set("Access-Control-Allow-Origin", origin);
+      response.headers.set("Vary", "Origin");
+      return response;
     }
-
-    if (request.method === "GET" && url.pathname === "/") {
-      return jsonResponse({ ok: true, ...routerHealth(env) }, 200);
-    }
-
-    if (request.method !== "POST") {
-      return jsonResponse({ error: "not_found" }, 404);
-    }
-
-    if (url.pathname === ROUTE_AI_CHAT) {
-      return handleAiChat(request, env);
-    }
-    if (url.pathname === ROUTE_OPENROUTER) {
-      return handleLegacyOpenRouter(request, env);
-    }
-    if (url.pathname === ROUTE_GEMINI) {
-      return handleLegacyGemini(request, env);
-    }
-
-    return jsonResponse(
-      {
-        error: "not_found",
-        hint: `请使用 POST ${ROUTE_AI_CHAT} (AI Router)`,
-      },
-      404
-    );
+    return dispatch(request, env, url);
   },
 };
 
-async function guardRequest(request, env, maxBody) {
-  const origin = request.headers.get("Origin") || "";
-  if (!origin.startsWith(ALLOWED_ORIGIN_PREFIX)) {
-    return {
-      error: jsonResponse(
-        { error: "forbidden_origin", got: origin || "(empty)" },
-        403
-      ),
-    };
+async function dispatch(request, env, url) {
+  if (request.method === "OPTIONS") {
+    return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
 
+  if (request.method === "GET" && url.pathname === "/") {
+    return jsonResponse({ ok: true, ...routerHealth(env) }, 200);
+  }
+
+  if (request.method !== "POST") {
+    return jsonResponse({ error: "not_found" }, 404);
+  }
+
+  if (url.pathname === ROUTE_AI_CHAT) {
+    return handleAiChat(request, env);
+  }
+  if (url.pathname === ROUTE_OPENROUTER) {
+    return handleLegacyOpenRouter(request, env);
+  }
+  if (url.pathname === ROUTE_GEMINI) {
+    return handleLegacyGemini(request, env);
+  }
+
+  return jsonResponse(
+    {
+      error: "not_found",
+      hint: `请使用 POST ${ROUTE_AI_CHAT} (AI Router)`,
+    },
+    404
+  );
+}
+
+async function guardRequest(request, env, maxBody) {
   const contentLength = parseInt(
     request.headers.get("Content-Length") || "0",
     10
@@ -77,30 +81,38 @@ async function guardRequest(request, env, maxBody) {
     };
   }
 
-  const clientIP =
-    request.headers.get("CF-Connecting-IP") ||
-    request.headers.get("X-Forwarded-For") ||
-    "unknown";
-  if (env.RATE_LIMITER && typeof env.RATE_LIMITER.limit === "function") {
-    try {
-      const { success } = await env.RATE_LIMITER.limit({ key: clientIP });
-      if (!success) {
-        return {
-          error: jsonResponse(
-            { error: "rate_limited", retry_after_seconds: 60 },
-            429
-          ),
-        };
-      }
-    } catch (e) {
-      console.warn("rate limit check failed:", e);
+  const clientIP = request.headers.get("CF-Connecting-IP");
+  if (!clientIP || !env.RATE_LIMITER?.limit) {
+    return { error: jsonResponse({ error: "limiter_unavailable" }, 503) };
+  }
+  try {
+    const quota = await env.RATE_LIMITER.limit({ key: clientIP });
+    if (!quota.success) {
+      return { error: jsonResponse({ error: "rate_limited" }, 429) };
     }
+  } catch {
+    return { error: jsonResponse({ error: "limiter_unavailable" }, 503) };
   }
 
   let body;
   try {
-    body = await request.json();
-  } catch (_e) {
+    const reader = request.body?.getReader();
+    const decoder = new TextDecoder();
+    let size = 0;
+    let text = "";
+    while (reader) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBody) {
+        await reader.cancel();
+        return { error: jsonResponse({ error: "payload_too_large" }, 413) };
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    body = JSON.parse(text + decoder.decode());
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error();
+  } catch {
     return { error: jsonResponse({ error: "invalid_json" }, 400) };
   }
 

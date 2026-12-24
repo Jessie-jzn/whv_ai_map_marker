@@ -26,9 +26,7 @@ binding = "AI"
 # 这是 Cloudflare 的 Rate Limiting binding。namespace_id 是你自取的字符串,
 # 同名 worker 内全局共享一个限流桶,跨 worker 不共享。
 #
-# 如果首次部署遇到 wrangler 不识别这个 binding 的报错,把整段 [[unsafe.bindings]]
-# 注释掉先部署(worker 代码会自动 fallback 到"不限速"模式),后面再单独开。
-# ----------------------------------------------------------------------------
+# Legacy service requires WHV_EXTENSION_ID and the limiter. Missing configuration denies requests.
 [[unsafe.bindings]]
 name = "RATE_LIMITER"
 type = "ratelimit"

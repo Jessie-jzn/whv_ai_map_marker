@@ -1,3 +1,7 @@
+> Legacy service for versions through 1.6.1. The extension no longer uses this Worker.
+> POST requests are disabled unless WHV_EXTENSION_ID is set to the published extension ID.
+> Keep RATE_LIMITER enabled. Origin checks are not authentication. Retire the endpoint when legacy support ends.
+
 # WHV AI 代理 Worker — AI Router
 
 ## 架构

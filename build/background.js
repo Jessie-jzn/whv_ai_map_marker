@@ -5,6 +5,10 @@
 // 2. 当扩展未来若取消 default_popup,点击扩展图标也能直接开侧栏。
 
 chrome.runtime.onInstalled.addListener(async () => {
+  // Remove only retired advisor data, including any locally stored API key.
+  await chrome.storage.local.remove([
+    "aiLlmSettings", "aiAdvisorInputs", "aiLlmCache", "activeWorkspaceTab",
+  ]).catch(error => console.warn("Settings migration failed", error));
   try {
     if (chrome.sidePanel?.setOptions) {
       await chrome.sidePanel.setOptions({
