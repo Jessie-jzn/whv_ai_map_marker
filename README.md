@@ -16,6 +16,17 @@ A Chrome extension for Australian Working Holiday Visa planning. Save Australian
 
 > Always verify postcode eligibility and visa policy with the latest information from the [Australian Department of Home Affairs](https://immi.homeaffairs.gov.au/). This extension supports planning only and does not provide legal or migration advice.
 
+## What's new in v1.6.1
+
+- Split **Postcode tools** and **AI WHV advice** into focused tabs so each workflow is easier to find.
+- Grouped single-postcode checks and batch results under **Postcode tools**.
+- Refreshed the interface with a lighter, more compact Animal Island style.
+- Clarified Google Maps list setup. The default name is `澳洲 WHV 集签列表` in both languages. You can replace it with your own list name.
+- Improved Google Maps marking by waiting for actual page state instead of relying only on fixed delays.
+- Added time limits for cloud routing, fallback between providers, and protection against simultaneous cache writes.
+- Fixed normalized Google Maps search results being incorrectly treated as stale.
+- Added a direct link to the [Australia WHV 462 eligibility & rules assistant](https://www.jessieonroad.com/whv-ai-copilot/).
+
 ## Feature previews
 
 <table>
