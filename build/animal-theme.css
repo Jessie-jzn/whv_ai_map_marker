@@ -3,8 +3,8 @@ body {
   width: 364px;
   margin: 0;
   padding: 12px 15px;
-  background: #fffefa;
-  color: #352f26;
+  background: #fffbf5;
+  color: #193552;
   font: 13px/1.4 system-ui, sans-serif;
 }
 body.is-side-panel { width: 100%; max-width: 600px; margin: auto; }
@@ -20,16 +20,16 @@ section { margin-top: 13px; }
 section, details[open] { display: grid; gap: 5px; }
 section { grid-template-columns: minmax(0, 1fr); }
 section label { font-weight: 600; }
-small, #langLabel { color: #696455; font-size: 12px; }
+small, #langLabel { color: #615f61; font-size: 12px; }
 input, select, textarea, button { font: inherit; color: inherit; }
 input, select, textarea {
   min-width: 0; width: 100%; background: white;
   border: 1px solid #dfdfd7; border-radius: 6px; padding: 6px 8px;
 }
 textarea { resize: vertical; }
-:focus-visible { outline: 2px solid #177969; outline-offset: 2px; }
+:focus-visible { outline: 2px solid #28639a; outline-offset: 2px; }
 button, summary {
-  cursor: pointer; border: none; color: #146959; background: transparent;
+  cursor: pointer; border: none; color: #24588a; background: transparent;
   padding: 5px 0; text-align: left; font-weight: 550;
 }
 button:hover, summary:hover { text-decoration: underline; }
@@ -38,24 +38,47 @@ button:disabled { opacity: .55; cursor: wait; }
 #copyIcon { flex-shrink: 0; padding: 6px; }
 #markButton, #quickMarkButton {
   padding: 7px; text-align: center; border-radius: 6px;
-  color: #fff; background: #167063; width: 100%;
+  color: #fff; background: #b64a24; width: 100%;
 }
-#quickMarkButton { background: #def1e9; color: #175b50; }
+#quickMarkButton { background: #fbe5d6; color: #933716; }
 #eligibilityResult, #batchEligibilityResult, #categoryGuide, #status {
   white-space: pre-line; font-size: 13px; overflow-wrap: anywhere;
 }
 #batchEligibilityResult { max-height: 126px; overflow: auto; }
-#eligibilityResult, #batchEligibilityResult { color: #185c50; }
+#eligibilityResult, #batchEligibilityResult { color: #214c76; }
 #eligibilityResult:empty, #batchEligibilityResult:empty, #status:empty { display: none; }
 .track { background: #eeeae1; }
-#progressFill { height: 4px; background: #167063; }
+#progressFill { height: 4px; background: #b64a24; }
 .error { color: #a33620; }
 footer {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px;
   margin-top: 9px; padding-top: 9px; border-top: 1px solid #ecebe5;
 }
-footer a { font-size: 12px; color: #35665e; text-decoration: none; padding: 3px 0; }
+footer a { font-size: 12px; color: #29587e; text-decoration: none; padding: 3px 0; }
 footer a:hover { text-decoration: underline; }
 details[open] { grid-template-columns: minmax(0, 1fr); }
 #quickCategory { max-width: 100%; }
 #progressWrap button { margin-top: 4px; }
+
+h1::before {
+  content: ""; display: inline-block; width: 22px; height: 16px;
+  margin-right: 7px; vertical-align: -1px;
+  background: linear-gradient(#eda13c 55%, #fffbf5 55% 64%, #c3542a 64% 81%, #fffbf5 81% 89%, #234f7b 89%);
+  border-radius: 12px 12px 2px 2px;
+}
+#listSettings summary { color: #193552; font-weight: 600; padding: 2px 0; }
+#listPreview {
+  float: right; max-width: 53%; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; font-weight: 450; color: #24588a;
+}
+#listSettings[open] #listPreview { display: none; }
+#confirmList { flex-shrink: 0; color: #a7401a; }
+#eligibilityResult:not(:empty) { display: flex; flex-wrap: wrap; gap: 5px; }
+#eligibilityResult button {
+  font-size: 12px; background: #eaf1f8; border-radius: 14px; padding: 4px 9px;
+}
+#eligibilityResult button::after { content: " ＋"; }
+#eligibilityResult button[aria-expanded=true] { color: #953913; background: #fce2cf; }
+#eligibilityResult button[aria-expanded=true]::after { content: " −"; }
+#ruleDetail { flex-basis: 100%; padding: 4px 0; }
+#markButton:hover { background: #9c3917; text-decoration: none; }

@@ -11,6 +11,7 @@ import {
   getUiLocalePref,
 } from "../i18n.js";
 import {
+  normalizeListName,
   parsePostcodesInput,
   formatPostcodeForSearch,
 } from "../eligibility/postcodes.js";
@@ -76,13 +77,28 @@ export async function initPopup() {
         return;
       }
 
-      const lines = [langPack.eligibilityMatchedPrefix];
-      matched.forEach((item, index) => {
-        lines.push(
-          `${index + 1}. ${item.label}\n   ${langPack.eligibilityFrom} ${item.from}`
-        );
+      const rules = document.createElement("div");
+      rules.id = "ruleDetail";
+      rules.hidden = true;
+      const chips = matched.map(item => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.textContent = langPack.shortCategories[item.id] || item.label;
+        chip.setAttribute("aria-controls", rules.id);
+        chip.setAttribute("aria-expanded", "false");
+        chip.addEventListener("click", () => {
+          const expand = chip.getAttribute("aria-expanded") !== "true";
+          for (const other of chips) {
+            other.setAttribute("aria-expanded", String(expand && other === chip));
+          }
+          rules.hidden = !expand;
+          rules.textContent = expand
+            ? `${item.label}\n${langPack.eligibilityFrom} ${item.from}`
+            : "";
+        });
+        return chip;
       });
-      eligibilityResult.textContent = lines.join("\n");
+      eligibilityResult.replaceChildren(...chips, rules);
     };
 
     /** 批量邮编输入框下方的统计与"命中 / 未命中"摘要。 */
@@ -187,7 +203,7 @@ export async function initPopup() {
       }
 
       for (const id of ["sectionListTitle", "listBindingDescription", "sectionQuickTitle",
-        "sectionManualTitle", "sectionEligibilityTitle", "eligibilityNote"]) {
+        "confirmList", "sectionManualTitle", "sectionEligibilityTitle", "eligibilityNote"]) {
         document.getElementById(id).textContent = langPack[id];
       }
       document.getElementById("markButton").textContent = langPack.button;
@@ -225,9 +241,32 @@ export async function initPopup() {
     });
 
     const customListInput = document.getElementById("customListName");
-    customListInput.value = await getCustomListName();
+    const settings = document.getElementById("listSettings");
+    const preview = document.getElementById("listPreview");
+    const savedName = await getCustomListName();
+    customListInput.value = savedName || langPack.defaultListName;
+    preview.textContent = customListInput.value;
+    settings.open = !savedName;
 
-    customListInput.addEventListener("input", () => saveCustomListName(customListInput.value));
+    function confirmList() {
+      const name = normalizeListName(customListInput.value) || langPack.defaultListName;
+      customListInput.value = name;
+      preview.textContent = name;
+      settings.open = false;
+      return saveCustomListName(name);
+    }
+    document.getElementById("confirmList").addEventListener("click", confirmList);
+    customListInput.addEventListener("keydown", event => {
+      if (event.key === "Enter" && !event.isComposing) confirmList();
+    });
+    customListInput.addEventListener("input", () => {
+      preview.textContent = normalizeListName(customListInput.value) || langPack.defaultListName;
+      return saveCustomListName(customListInput.value);
+    });
+    async function mark(input) {
+      if (input && settings.open) await confirmList();
+      await runMarking(input);
+    }
     // 点击 📋 把列表名拷到剪贴板
     copyIcon.addEventListener("click", async () => {
       try {
@@ -270,7 +309,7 @@ export async function initPopup() {
 
       postcodesInput.value = postcodes.join(", ");
       renderBatchEligibility();
-      await runMarking(postcodesInput.value.trim());
+      await mark(postcodesInput.value.trim());
     });
 
     pauseButton.addEventListener("click", () => {
@@ -333,7 +372,7 @@ export async function initPopup() {
         const postcodeInput = document
           .getElementById("postcodes")
           .value.trim();
-        await runMarking(postcodeInput);
+        await mark(postcodeInput);
       });
 
   } catch (error) {

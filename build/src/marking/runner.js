@@ -219,15 +219,15 @@ async function runBatch(postcodeInput) {
 
 /**
  * 读取用户自定义的列表名。
- * 优先用 chrome.storage.local，失败时降级到 localStorage；最终都没有就用 i18n 默认值。
+ * 优先用 chrome.storage.local，失败时降级到 localStorage；未设置时返回空字符串。
  */
 export async function getCustomListName() {
   try {
     const result = (await chrome.storage?.local?.get("customListName")) || {};
-    return normalizeListName(result.customListName) || langPack.defaultListName;
+    return normalizeListName(result.customListName || "");
   } catch (error) {
     const local = localStorage.getItem("customListName");
-    return normalizeListName(local) || langPack.defaultListName;
+    return normalizeListName(local || "");
   }
 }
 

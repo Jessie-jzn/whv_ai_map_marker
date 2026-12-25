@@ -24,16 +24,19 @@
         <label id="sectionEligibilityTitle" for="eligibilityPostcode"></label>
         <input id="eligibilityPostcode" inputmode="numeric" maxlength="4">
       </div>
-      <div id="eligibilityResult" role="status"></div>
+      <div id="eligibilityResult" aria-live="polite"></div>
       <small id="eligibilityNote"></small>
     </section>
     <section>
-      <label id="sectionListTitle" for="customListName"></label>
-      <small id="listBindingDescription"></small>
-      <div class="row">
-        <input id="customListName" aria-describedby="listBindingDescription">
-        <button id="copyIcon"></button>
-      </div>
+      <details id="listSettings" open>
+        <summary><span id="sectionListTitle"></span><span id="listPreview"></span></summary>
+        <small id="listBindingDescription"></small>
+        <div class="row">
+          <input id="customListName" aria-labelledby="sectionListTitle" aria-describedby="listBindingDescription">
+          <button id="copyIcon"></button>
+          <button id="confirmList"></button>
+        </div>
+      </details>
     </section>
     <section>
       <label id="sectionManualTitle" for="postcodes"></label>

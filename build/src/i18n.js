@@ -10,6 +10,8 @@
 
 const i18n = {
   zh: {
+    confirmList: "完成",
+    shortCategories: { remote: "偏远 / 极偏远", northern: "北澳", regional: "Regional 地区", bushfire: "山火地区", natural: "自然灾害地区" },
     menuBlocked: "请关闭地图上的保存菜单，然后重试。",
     listMissing: "未找到指定列表，请检查 Google 地图中的列表名称。",
     title: "WHV 集签地图助手",
@@ -97,6 +99,8 @@ const i18n = {
     sponsorCopilotButton: "WHV 462 规则助手 ↗",
   },
   en: {
+    confirmList: "Done",
+    shortCategories: { remote: "Remote", northern: "Northern", regional: "Regional", bushfire: "Bushfire", natural: "Natural disaster" },
     menuBlocked: "Close the Maps save menu and try again.",
     listMissing: "List not found. Check the exact list name in Google Maps.",
     title: "WHV Postcode Marker",
