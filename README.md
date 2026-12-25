@@ -1,4 +1,4 @@
-# WHV Postcode Marker
+# WHV Postcode Marker for Australia · Subclass 462
 
 <p align="center">
   <img src="build/images/icon_128.png" alt="WHV Postcode Marker" width="96" />
@@ -8,7 +8,7 @@
   <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
-Check Australian postcodes against the extension’s built-in WHV area rules and save places to a Google Maps list in batches.
+Planning specified work in Australia on a Work and Holiday visa (subclass 462)? Check which regional categories match a postcode, then save locations in batches to a Google Maps list.
 
 > Always verify postcode eligibility and visa policy with the latest information from the [Australian Department of Home Affairs](https://immi.homeaffairs.gov.au/). This extension supports planning only and does not provide legal or migration advice.
 
@@ -30,7 +30,7 @@ Check Australian postcodes against the extension’s built-in WHV area rules and
 
 ## Installation
 
-Install from the Chrome Web Store when available. For local development:
+[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/egeghnbaaahclfjphpniikndflooileg). For local development:
 
 ```bash
 git clone git@github.com:Jessie-jzn/whv_ai_map_marker.git
@@ -44,7 +44,7 @@ Open `chrome://extensions/`, enable **Developer mode**, choose **Load unpacked**
 
 1. Sign in to [Google Maps](https://www.google.com/maps).
 2. Open **Saved → Lists → New list** and create a list, for example, `Australia WHV List`.
-3. Enter the exact same name under **Connect a Google Maps list** in the extension.
+3. Enter the exact same name under **Google Maps list** in the extension.
 4. Enter postcodes or choose an eligibility category, then start marking.
 
 The extension checks the visible save menu for the name you entered. It does not import your lists. Keep the popup or side panel open until the batch finishes.
@@ -80,7 +80,7 @@ test/                      Node.js tests
 
 ## Support
 
-- [Jessie's WHV guides](https://www.jessieontheroad.com/zh/whv/)
+- [Jessie's WHV guides](https://www.jessieonroad.com/zh/whv/)
 - [Australia WHV 462 eligibility & rules assistant](https://www.jessieonroad.com/whv-ai-copilot/)
 - Issues and pull requests are welcome.
 - License: [MIT](https://choosealicense.com/licenses/mit/)

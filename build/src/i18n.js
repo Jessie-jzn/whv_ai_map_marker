@@ -12,15 +12,15 @@ const i18n = {
   zh: {
     menuBlocked: "请关闭地图上的保存菜单，然后重试。",
     listMissing: "未找到指定列表，请检查 Google 地图中的列表名称。",
-    title: "WHV集签地图助手",
+    title: "WHV 集签地图助手",
     langLabel: "语言：",
     langOptionAuto: "跟随浏览器",
     langOptionZh: "简体中文",
     langOptionEn: "English",
-    sectionListTitle: "绑定 Google 地图列表",
+    sectionListTitle: "Google 地图列表",
     listBindingDescription: "先在 Google 地图的“已保存”中新建列表，再填写完全相同的名称。",
     sectionQuickTitle: "按类别标注",
-    sectionManualTitle: "输入邮编并标注",
+    sectionManualTitle: "批量标注",
     sectionEligibilityTitle: "邮编资格校验",
     copyIconTitle: "点击复制列表名",
     label: '请输入澳大利亚邮编（支持顿号、逗号及范围，例如"2832至2836"）：',
@@ -63,7 +63,7 @@ const i18n = {
     eligibilityFromBushfire: "2019-07-31 之后（可含志愿）",
     eligibilityFromNatural: "2021-12-31 之后（申请通常需满足 2025-04-05 新规）",
     eligibilityNote:
-      "提示：此功能用于快速预判资格，递签前请以 Home Affairs 最新官方清单为准。",
+      "仅供初筛，递签前请核对澳洲内政部最新清单。",
     batchSummaryTitle: "批量校验结果：",
     batchSummaryStats: "总邮编 %s 个；命中至少一类 %s 个；未命中 %s 个。",
     batchNoInput: "输入邮编后，会在这里显示批量资格摘要。",
@@ -93,8 +93,8 @@ const i18n = {
       "• 自然灾害恢复工作（可带薪或志愿）\n  如：灾后清理、拆除、修复、运输支持、协调支持、受灾动物照料等\n• 关键时间：2021-12-31 之后（申请通常按 2025-04-05 新规）",
     openInSidePanel: "在侧边栏打开",
     sidePanelOpenFailed: "侧边栏打开失败，可右键扩展图标并选择在侧边栏打开。",
-    sponsorButton: "打开 Jessie 的 WHV 专题页 →",
-    sponsorCopilotButton: "澳大利亚 WHV 462 集签查询与规则助手 →",
+    sponsorButton: "Jessie 的 WHV 攻略 ↗",
+    sponsorCopilotButton: "WHV 462 规则助手 ↗",
   },
   en: {
     menuBlocked: "Close the Maps save menu and try again.",
@@ -104,10 +104,10 @@ const i18n = {
     langOptionAuto: "Match browser",
     langOptionZh: "简体中文",
     langOptionEn: "English",
-    sectionListTitle: "Connect a Google Maps list",
+    sectionListTitle: "Google Maps list",
     listBindingDescription: "Create a list in Google Maps under Saved, then enter its exact name here.",
     sectionQuickTitle: "Mark by category",
-    sectionManualTitle: "Enter postcodes and mark",
+    sectionManualTitle: "Batch marking",
     sectionEligibilityTitle: "Postcode eligibility",
     copyIconTitle: "Click to copy list name",
     label:
@@ -152,7 +152,7 @@ const i18n = {
     eligibilityFromNatural:
       "After 2021-12-31 (applications generally follow 2025-04-05 settings)",
     eligibilityNote:
-      "Note: This checker is for fast pre-screening. Always verify against the latest Home Affairs list before lodging.",
+      "Check current rules with Home Affairs before applying.",
     batchSummaryTitle: "Batch eligibility summary:",
     batchSummaryStats:
       "Total %s postcodes; %s matched at least one category; %s unmatched.",
@@ -184,8 +184,8 @@ const i18n = {
       "• Natural disaster recovery work (paid or volunteer)\n  e.g. cleanup, demolition, repairs, transport support, coordination support, animal care\n• Time requirement: after 2021-12-31 (applications generally follow 2025-04-05 settings)",
     openInSidePanel: "Open in side panel",
     sidePanelOpenFailed: "Could not open the side panel. Right-click the extension icon and choose Open in side panel.",
-    sponsorButton: "Open WHV hub →",
-    sponsorCopilotButton: "Australia WHV 462 eligibility & rules assistant →",
+    sponsorButton: "Jessie’s WHV guides ↗",
+    sponsorCopilotButton: "WHV 462 rules ↗",
   },
 };
 

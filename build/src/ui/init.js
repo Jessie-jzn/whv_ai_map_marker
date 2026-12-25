@@ -296,24 +296,8 @@ export async function initPopup() {
     });
 
     quickCategory.addEventListener("change", renderCategoryGuide);
-    // 赞助/作者站点按钮
-    document.getElementById("sponsorButton").addEventListener("click", () => {
-      try {
-        chrome.tabs.create({ url: SPONSOR_WHV_URL });
-      } catch (e) {
-        window.open(SPONSOR_WHV_URL, "_blank", "noopener,noreferrer");
-      }
-    });
-
-    document
-      .getElementById("whvCopilotButton")
-      .addEventListener("click", () => {
-        try {
-          chrome.tabs.create({ url: WHV_COPILOT_URL });
-        } catch (e) {
-          window.open(WHV_COPILOT_URL, "_blank", "noopener,noreferrer");
-        }
-      });
+    document.getElementById("sponsorButton").href = SPONSOR_WHV_URL;
+    document.getElementById("whvCopilotButton").href = WHV_COPILOT_URL;
 
     // 把当前 popup 切到 Chrome 侧栏视图
     const openSidePanelBtn = document.getElementById("openInSidePanel");

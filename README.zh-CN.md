@@ -1,4 +1,4 @@
-# WHV 集签地图助手
+# 澳洲 WHV 462 集签地图助手 · 邮编查询与批量标注
 
 <p align="center">
   <img src="build/images/icon_128.png" alt="WHV 集签地图助手" width="96" />
@@ -30,7 +30,7 @@
 
 ## 安装
 
-普通用户请优先从 Chrome 网上应用店安装。开发者可在本地加载：
+[从 Chrome 网上应用店安装](https://chromewebstore.google.com/detail/egeghnbaaahclfjphpniikndflooileg)。开发者可在本地加载：
 
 ```bash
 git clone git@github.com:Jessie-jzn/whv_ai_map_marker.git
@@ -44,7 +44,7 @@ npm test
 
 1. 登录 [Google 地图](https://www.google.com/maps)。
 2. 进入 **已保存 → 列表 → 新建列表**，创建一个保存列表，例如“澳洲 WHV 集签列表”。
-3. 在扩展的“绑定 Google 地图列表”中填写完全相同的列表名称。
+3. 在扩展的“Google 地图列表”中填写完全相同的列表名称。
 4. 输入邮编或选择资格类别，然后点击标注按钮。
 
 扩展会在保存菜单中匹配你填写的名称，不会导入列表。标注期间请保持弹窗或侧边栏打开。
@@ -80,7 +80,7 @@ test/                      Node.js 测试
 
 ## 支持作者
 
-- [Jessie 的 WHV 专题页](https://www.jessieontheroad.com/zh/whv/)
+- [Jessie 的 WHV 专题页](https://www.jessieonroad.com/zh/whv/)
 - [澳大利亚 WHV 462 集签查询与规则助手](https://www.jessieonroad.com/whv-ai-copilot/)
 - 欢迎提交 Issue 和 Pull Request。
 - 许可证：[MIT](https://choosealicense.com/licenses/mit/)

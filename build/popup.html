@@ -20,8 +20,10 @@
   </header>
   <main>
     <section>
-      <label id="sectionEligibilityTitle" for="eligibilityPostcode"></label>
-      <input id="eligibilityPostcode" inputmode="numeric" maxlength="4">
+      <div class="row lookup">
+        <label id="sectionEligibilityTitle" for="eligibilityPostcode"></label>
+        <input id="eligibilityPostcode" inputmode="numeric" maxlength="4">
+      </div>
       <div id="eligibilityResult" role="status"></div>
       <small id="eligibilityNote"></small>
     </section>
@@ -53,8 +55,8 @@
     </section>
   </main>
   <footer>
-    <button id="whvCopilotButton"></button>
-    <button id="sponsorButton"></button>
+    <a id="whvCopilotButton" target="_blank" rel="noopener noreferrer"></a>
+    <a id="sponsorButton" target="_blank" rel="noopener noreferrer"></a>
   </footer>
 </body>
 </html>
