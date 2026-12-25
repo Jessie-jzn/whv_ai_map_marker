@@ -12,7 +12,12 @@ Planning specified work in Australia on a Work and Holiday visa (subclass 462)? 
 
 > Always verify postcode eligibility and visa policy with the latest information from the [Australian Department of Home Affairs](https://immi.homeaffairs.gov.au/). This extension supports planning only and does not provide legal or migration advice.
 
-## What's new in v1.6.2
+## v1.6.3
+
+- Compact sunset theme, expandable postcode categories and collapsible Google Maps list settings.
+- Corrected the WHV guides link and localized the extension name and description.
+
+## v1.6.2
 
 - Check postcodes, connect a list and start a batch on one page. Expand **Mark by category** for work guidance.
 - The extension checks the postcode in the place heading before saving. Unconfirmed places count as failed.
